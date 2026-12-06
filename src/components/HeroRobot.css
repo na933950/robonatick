@@ -1,0 +1,352 @@
+.hero-robot-stage {
+  display: flex;
+  width: min(var(--content-width), calc(100% - 64px));
+  flex-direction: column;
+  margin: 12px auto 0;
+}
+
+.hero-robot-scene {
+  position: relative;
+  width: 100%;
+  height: 90px;
+  overflow: hidden;
+}
+
+.robot-motion-toggle {
+  display: inline-flex;
+  min-width: 42px;
+  min-height: 42px;
+  align-self: flex-end;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 0 10px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.robot-motion-toggle:hover {
+  background: var(--white);
+}
+
+.hero-robot-scene::before {
+  position: absolute;
+  right: 0;
+  bottom: 5px;
+  left: 0;
+  height: 1px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgb(28 75 118 / 19%) 0 2px,
+    transparent 2px 12px
+  );
+  content: '';
+}
+
+.hero-robot-mover {
+  position: absolute;
+  bottom: 0;
+  width: 108px;
+  height: 74px;
+  will-change: transform;
+  transition-property: none;
+}
+
+.hero-robot-mover[data-moving='true'] {
+  transition-property: transform;
+}
+
+.hero-robot-stage[data-paused='true'] .robot-arm-stop,
+.hero-robot-stage[data-paused='true'] .robot-arm,
+.hero-robot-stage[data-paused='true'] .robot-head,
+.hero-robot-stage[data-paused='true'] .robot-gripper,
+.hero-robot-stage[data-paused='true'] .robot-wheel,
+.hero-robot-stage[data-paused='true'] .robot-antenna-tip,
+.hero-robot-stage[data-paused='true'] .robot-status {
+  animation-play-state: paused;
+}
+
+.hero-robot-stage[data-paused='true'] .robot-head-lift,
+.hero-robot-stage[data-paused='true'] .robot-neck {
+  transition: none;
+}
+
+.hero-robot {
+  position: relative;
+  z-index: 1;
+  width: 108px;
+  height: 74px;
+  overflow: visible;
+}
+
+.robot-shadow {
+  fill: rgb(21 40 61 / 12%);
+}
+
+.robot-treads rect {
+  fill: var(--ink);
+}
+
+.robot-wheel circle {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+.robot-wheel path {
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-width: 0.8;
+}
+
+.robot-wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wheel-turn 5s linear infinite;
+}
+
+.robot-wheel-hub {
+  fill: var(--paper);
+}
+
+.robot-wheel-rear {
+  animation-direction: reverse;
+}
+
+.robot-chassis > rect:first-child {
+  fill: var(--blue);
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+
+.robot-panel {
+  fill: var(--paper);
+  opacity: 0.96;
+}
+
+.robot-status {
+  fill: var(--robot-status-color, var(--red));
+  animation: status-glow 4.2s ease-in-out infinite;
+  transition: fill 500ms ease;
+}
+
+.robot-status-second {
+  opacity: 0.7;
+  animation-delay: 2.1s;
+}
+
+.robot-status-color-1 {
+  --robot-status-color: #d29a25;
+}
+
+.robot-status-color-2 {
+  --robot-status-color: #2f806c;
+}
+
+.robot-chassis path {
+  stroke: var(--blue);
+  stroke-linecap: round;
+  stroke-width: 1;
+}
+
+.robot-head {
+  transform-box: view-box;
+  transform-origin: 40px 25px;
+  animation: head-scan 6s ease-in-out infinite;
+}
+
+.robot-head-lift {
+  transform-box: view-box;
+  transition-property: transform;
+}
+
+.robot-neck {
+  transform-box: view-box;
+  transform-origin: 39px 27px;
+  transition-property: transform;
+}
+
+.robot-head rect {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+
+.robot-face,
+.robot-neck,
+.robot-antenna {
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-width: 1.3;
+}
+
+.robot-eye {
+  fill: #2f806c;
+}
+
+.robot-antenna-tip {
+  fill: var(--red);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: antenna-pulse 2.8s ease-in-out infinite;
+}
+
+.robot-arm {
+  transform-box: view-box;
+  transform-origin: 62px 29px;
+  animation: arm-idle 5.2s ease-in-out infinite;
+}
+
+.robot-arm-stop {
+  transform-box: view-box;
+  transform-origin: 62px 29px;
+}
+
+.robot-arm-stop[data-active='true'][data-direction='down'] {
+  animation: arm-stop-down cubic-bezier(0.42, 0, 0.58, 1) both;
+}
+
+.robot-arm-stop[data-active='true'][data-direction='up'] {
+  animation: arm-stop-up cubic-bezier(0.42, 0, 0.58, 1) both;
+}
+
+.robot-arm-segment,
+.robot-gripper path {
+  stroke: var(--red);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.4;
+}
+
+.robot-joint {
+  fill: var(--paper);
+  stroke: var(--red);
+  stroke-width: 1.8;
+}
+
+.robot-elbow {
+  fill: var(--red);
+}
+
+.robot-gripper {
+  transform-box: view-box;
+  transform-origin: 79px 13px;
+  animation: gripper-pinch 4.8s ease-in-out infinite;
+}
+
+@keyframes wheel-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes status-glow {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes head-scan {
+  0%,
+  25%,
+  75%,
+  100% {
+    transform: rotate(0);
+  }
+
+  45%,
+  58% {
+    transform: rotate(-6deg);
+  }
+}
+
+@keyframes antenna-pulse {
+  50% {
+    transform: scale(0.7);
+    opacity: 0.65;
+  }
+}
+
+@keyframes arm-idle {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes arm-stop-down {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+
+  28% {
+    transform: rotate(30deg);
+  }
+
+  72% {
+    transform: rotate(69deg);
+  }
+}
+
+@keyframes arm-stop-up {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+
+  28% {
+    transform: rotate(-18deg);
+  }
+
+  72% {
+    transform: rotate(-32deg);
+  }
+}
+
+@keyframes gripper-pinch {
+  0%,
+  35%,
+  65%,
+  100% {
+    transform: rotate(0);
+  }
+
+  48%,
+  55% {
+    transform: rotate(-12deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-robot-mover {
+    left: 50%;
+    transform: translateX(-50%) !important;
+    transition: none;
+  }
+
+  .robot-arm-stop,
+  .robot-neck,
+  .robot-arm,
+  .robot-head,
+  .robot-gripper,
+  .robot-wheel,
+  .robot-antenna-tip,
+  .robot-status {
+    animation: none;
+  }
+
+  .robot-head-lift,
+  .robot-neck {
+    transition: none;
+  }
+}

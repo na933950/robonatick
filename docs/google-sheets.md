@@ -23,7 +23,7 @@ while drafting. Unpublished rows do not appear on the website.
 | `Events`   | `VITE_SHEETS_EVENTS_CSV_URL`   | `title`, `date`, `published`                 | `location`, `description`, `url`                       |
 | `Support`  | `VITE_SHEETS_SUPPORT_CSV_URL`  | `name`, `kind`, `status`, `published`        | `description`, `url`                                   |
 | `Outreach` | `VITE_SHEETS_OUTREACH_CSV_URL` | `name`, `description`, `status`, `published` | —                                                      |
-| `Mentors`  | `VITE_SHEETS_MENTORS_CSV_URL`  | `name`, `role`, `published`                  | `bio`, `email`                                         |
+| `Mentors`  | `VITE_SHEETS_MENTORS_CSV_URL`  | `name`, `role`, `published`                  | `team`, `bio`, `email`                                 |
 | `Site`     | `VITE_SHEETS_SITE_CSV_URL`     | `key`, `value`, `published`                  | —                                                      |
 
 ### Field rules
@@ -34,8 +34,12 @@ while drafting. Unpublished rows do not appear on the website.
   are not displayed as upcoming, even if their rows are published.
 - `Support.kind` is `grant`, `sponsor`, or `other`; `Support.status` is `current` or `past`.
   List an organization as a current sponsor only when that relationship is confirmed. Historical
-  seed entries are labeled as past support.
-- `Outreach.status` is `reported` or `planned`, so proposed activity is not presented as completed.
+  seed entries are labeled as past support. Add an organization's homepage in `url` to link its
+  supporter tile; known seed organizations use their verified homepage if the field is blank.
+- `Outreach.status` is `reported`, `past`, or `planned`. Completed current activities, historical
+  activities, and proposed activity are shown separately.
+- `Mentors.team` optionally identifies the team or group the mentor supports (for example,
+  `Team 3737` or `All teams`).
 - `Site.key` is one of `program_email`, `newsletter_signup_url`, or `ftc_url`. The value must be a
   valid email for `program_email` or an absolute HTTP(S) URL for links.
 - Optional `team_url`, `logo_url`, `url`, and mentor email values are checked before use. URLs must
@@ -70,8 +74,8 @@ Example activity,Replace with a verified description,reported,false
 ```
 
 ```csv
-name,role,bio,email,published
-Example mentor,Replace with a confirmed public role,,,false
+name,role,team,bio,email,published
+Example mentor,Replace with a confirmed public role,All teams,,,false
 ```
 
 ```csv

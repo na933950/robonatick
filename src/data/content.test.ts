@@ -16,8 +16,14 @@ describe('loadSiteContent', () => {
   it('keeps seed content when feeds are not configured', async () => {
     const result = await loadSiteContent({}, '2026-10-21')
     expect(result.content.teams).toEqual(seedContent.teams)
+    expect(result.content.events).toEqual(seedContent.events)
     expect(result.content.site.newsletterSignupUrl).toBe('https://forms.gle/cRVqiHK3hPo1Tb1LA')
     expect(result.warnings).toEqual([])
+  })
+
+  it('does not keep expired seed events on the upcoming calendar', async () => {
+    const result = await loadSiteContent({}, '2027-01-11')
+    expect(result.content.events.map((event) => event.title)).toEqual(['Shamrock Showdown'])
   })
 
   it('uses only published rows and excludes past or invalidly dated events', async () => {
@@ -44,6 +50,27 @@ describe('loadSiteContent', () => {
     ])
     expect(result.warnings).toEqual([
       'Events: Published row 4: date must be a real calendar date in YYYY-MM-DD format.',
+    ])
+  })
+
+  it('uses known supporter homepages when a published Support row has no URL', async () => {
+    const url = 'https://example.test/support.csv'
+    stubFeed(
+      [
+        'name,kind,status,url,published',
+        'Cognex,sponsor,current,,true',
+        'MathWorks,sponsor,current,https://example.org/mathworks,true',
+        'Unknown Sponsor,sponsor,current,,true',
+      ].join('\n'),
+    )
+
+    const result = await loadSiteContent({ support: url }, '2026-12-06')
+    expect(
+      result.content.support.map(({ name, url: supportUrl }) => [name, supportUrl]),
+    ).toEqual([
+      ['Cognex', 'https://www.cognex.com/'],
+      ['MathWorks', 'https://example.org/mathworks'],
+      ['Unknown Sponsor', undefined],
     ])
   })
 
@@ -78,5 +105,29 @@ describe('loadSiteContent', () => {
     const result = await loadSiteContent({ teams: url }, '2026-10-21')
     expect(result.content.teams).toEqual([])
     expect(result.warnings[0]).toContain('team_url must use HTTP or HTTPS.')
+  })
+
+  it('supports historical outreach and team-specific mentor profiles in published rows', async () => {
+    const outreachUrl = 'https://example.test/outreach.csv'
+    const mentorsUrl = 'https://example.test/mentors.csv'
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: string | URL | Request) => {
+        const csv =
+          String(input) === outreachUrl
+            ? 'name,description,status,published\nKennedy robotics club,Demonstrations for students,past,true'
+            : 'name,role,team,bio,email,published\nGopa Mukherjee,Team mentor,Team 3737,Supports varsity students,,true'
+        return new Response(csv)
+      }),
+    )
+
+    const result = await loadSiteContent(
+      { outreach: outreachUrl, mentors: mentorsUrl },
+      '2026-12-06',
+    )
+
+    expect(result.content.outreach[0]?.status).toBe('past')
+    expect(result.content.mentors[0]?.team).toBe('Team 3737')
+    expect(result.warnings).toEqual([])
   })
 })

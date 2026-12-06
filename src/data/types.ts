@@ -27,12 +27,13 @@ export interface SupportEntry {
 export interface OutreachActivity {
   name: string
   description: string
-  status: 'reported' | 'planned'
+  status: 'reported' | 'past' | 'planned'
 }
 
 export interface Mentor {
   name: string
   role: string
+  team?: string
   bio?: string
   email?: string
 }

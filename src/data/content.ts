@@ -108,6 +108,8 @@ function mapEvent(record: Record<string, string>, today: string): ProgramEvent |
 function mapSupport(record: Record<string, string>): SupportEntry {
   const kind = required(record, 'kind').toLowerCase()
   const status = required(record, 'status').toLowerCase()
+  const name = required(record, 'name')
+  const url = optionalPublicUrl(record.url, 'url')
   if (kind !== 'grant' && kind !== 'sponsor' && kind !== 'other') {
     throw new Error('kind must be grant, sponsor, or other.')
   }
@@ -115,18 +117,20 @@ function mapSupport(record: Record<string, string>): SupportEntry {
     throw new Error('status must be current or past.')
   }
   return {
-    name: required(record, 'name'),
+    name,
     kind,
     status,
     description: record.description || undefined,
-    url: optionalPublicUrl(record.url, 'url'),
+    url:
+      url ??
+      seedContent.support.find((entry) => entry.name.toLowerCase() === name.toLowerCase())?.url,
   }
 }
 
 function mapOutreach(record: Record<string, string>): OutreachActivity {
   const status = required(record, 'status').toLowerCase()
-  if (status !== 'reported' && status !== 'planned') {
-    throw new Error('status must be reported or planned.')
+  if (status !== 'reported' && status !== 'past' && status !== 'planned') {
+    throw new Error('status must be reported, past, or planned.')
   }
   return {
     name: required(record, 'name'),
@@ -139,6 +143,7 @@ function mapMentor(record: Record<string, string>): Mentor {
   return {
     name: required(record, 'name'),
     role: required(record, 'role'),
+    team: record.team || undefined,
     bio: record.bio || undefined,
     email: optionalEmail(record.email, 'email'),
   }
@@ -218,7 +223,13 @@ export async function loadSiteContent(
 
   const [teams, events, support, outreach, mentors] = await Promise.all([
     loadFeed('Teams', urls.teams, fallback.teams, (csv) => mapRows(csv, mapTeam), warnings),
-    loadFeed('Events', urls.events, fallback.events, (csv) => mapEvents(csv, today), warnings),
+    loadFeed(
+      'Events',
+      urls.events,
+      fallback.events.filter((event) => event.date >= today),
+      (csv) => mapEvents(csv, today),
+      warnings,
+    ),
     loadFeed(
       'Support',
       urls.support,
